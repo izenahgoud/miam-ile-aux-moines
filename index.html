@@ -46,7 +46,12 @@ body{font-family:"DM Sans",sans-serif;background:var(--forest);color:var(--text)
 #lp-close{background:none;border:none;color:var(--sand-light);font-size:22px;cursor:pointer;opacity:.7;line-height:1}
 #lp-scroll{overflow-y:auto;flex:1;padding:6px 0 20px}
 .lg{padding:8px 0 2px}
-.lg-title{font-size:9px;font-weight:600;color:rgba(232,213,163,0.4);letter-spacing:.12em;text-transform:uppercase;padding:4px 14px 5px}
+.lg-title{font-size:11px;font-weight:600;color:rgba(232,213,163,0.75);letter-spacing:.1em;text-transform:uppercase;padding:10px 14px;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.lg-title::after{content:"▸";margin-left:auto;font-size:14px;transition:transform .2s}
+.lg.open .lg-title::after{transform:rotate(90deg)}
+.lg:not(.open) .lr{display:none}
+.lg-nb{background:#4a8c5f;color:#fff;border-radius:9px;min-width:18px;padding:1px 5px;font-size:10px;text-align:center;letter-spacing:0}
+.lg-nb:empty{display:none}
 .lr{display:flex;align-items:center;gap:9px;padding:7px 14px;cursor:pointer;transition:background .15s}
 .lr:hover{background:rgba(255,255,255,0.05)}
 .ld{width:10px;height:10px;border-radius:50%;flex-shrink:0}
@@ -408,8 +413,11 @@ markers=POIS.map(createMarker);
 
 let pmrOnly=false;
 document.getElementById("pmr-count").textContent=POIS.filter(p=>p.pmr).length?`(${POIS.filter(p=>p.pmr).length})`:"";
+// Repères toujours affichés (noms identiques à ceux de pois.js)
+const REPERES=["Port/Harbour — IZENAH","la Place du Marché"];
 function markerVisible(m){
   const p=m._poi;
+  if(REPERES.includes(p.name)) return true;
   return layerState[p.layer||"poi-main"] && (!pmrOnly || p.pmr);
 }
 function refreshMarkers(){
@@ -421,6 +429,7 @@ function togglePmr(row){
   tog.classList.toggle("on",pmrOnly);
   tog.classList.toggle("off",!pmrOnly);
   refreshMarkers();
+  majRubriques();
   if(pmrOnly) showAlert("♿ Seuls les lieux accessibles PMR des catégories cochées sont affichés");
 }
 
@@ -453,7 +462,34 @@ function toggleLayer(row) {
       layerState["evenements"]?m.addTo(map):map.removeLayer(m);
     });
   }
+  majRubriques();
 }
+
+// Menu en accordéon : rubriques repliées, avec le nombre de choix actifs
+function majRubriques(){
+  document.querySelectorAll("#lp-scroll .lg").forEach(g=>{
+    g.querySelector(".lg-nb").textContent=g.querySelectorAll(".tog.on").length||"";
+  });
+}
+document.querySelectorAll("#lp-scroll .lg-title").forEach(t=>{
+  const nb=document.createElement("span");
+  nb.className="lg-nb";
+  t.appendChild(nb);
+  t.setAttribute("role","button");
+  t.setAttribute("tabindex","0");
+  t.setAttribute("aria-expanded","false");
+  const basculer=()=>t.setAttribute("aria-expanded",t.parentElement.classList.toggle("open"));
+  t.addEventListener("click",basculer);
+  t.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); basculer(); } });
+});
+
+// Affichage à l'ouverture : les plages (en plus des repères)
+["plages"].forEach(id=>{
+  const r=document.querySelector(`.lr[data-layer="${id}"]`);
+  if(r) toggleLayer(r);
+});
+refreshMarkers();
+majRubriques();
 
 function toggleLayersPanel(){
   const panel = document.getElementById("layers-panel");
@@ -734,6 +770,6 @@ document.addEventListener('keydown', e => {
 });
 </script>
 <div id="crealion"><img src="icons/crealion.png" alt="créalion" onerror="this.style.display='none'"></div>
-<div id="version-badge">v3.5.9</div>
+<div id="version-badge">v3.6.1</div>
 </body>
 </html>
