@@ -16,6 +16,6 @@ const EVENEMENTS = [
     "acces": "Sur adhésion à l'association \"Passeur de films\"",
     "image": "https://i.ibb.co/WNF4QGSv/JUSTE-ILLUSION.jpg",
     "site": "https://www.passeursdefilms.fr/",
-    "description": "Juste une illusion est un film français écrit et réalisé par Éric Toledano et Olivier Nakache, sorti en 2026. wikipedia.org/n\nRéalisateur: Éric Toledano, Olivier Nakache/n\nActeurs: Camille Cottin, Louis Garrel, Pierre Lottin/n\nNous sommes en 1985, Vincent, bientôt 13 ans, vit en banlieue parisienne dans une famille de la classe moyenne, entre un grand frère distant et des parents en conflit permanent. Alors qu’il n’est « déjà plus » un enfant et qu’il n’est « pas encore » un adulte nous allons partager ses questions et ses doutes sur l’identité, l’amitié, la famille, la religion, le désir et les premiers élans amoureux."
+    "description": "Juste une illusion est un film français écrit et réalisé par Éric Toledano et Olivier Nakache, sorti en 2026.\nRéalisateur: Éric Toledano, Olivier Nakache\nActeurs: Camille Cottin, Louis Garrel, Pierre Lottin\nNous sommes en 1985, Vincent, bientôt 13 ans, vit en banlieue parisienne dans une famille de la classe moyenne, entre un grand frère distant et des parents en conflit permanent. Alors qu’il n’est « déjà plus » un enfant et qu’il n’est « pas encore » un adulte nous allons partager ses questions et ses doutes sur l’identité, l’amitié, la famille, la religion, le désir et les premiers élans amoureux."
   }
 ];
