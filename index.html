@@ -126,17 +126,35 @@ body{font-family:"DM Sans",sans-serif;background:var(--forest);color:var(--text)
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3WE92BGBBL"></script>
 <script>
+<!-- GoatCounter : mesure d'audience sans cookies -->
+<script data-goatcounter="https://miam.goatcounter.com/count"
+async src="//gc.zgo.at/count.js">
+</script>
+<!-- GoatCounter : mesure d'audience sans cookies -->
+<script data-goatcounter="https://miam.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+<script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-3WE92BGBBL');
+
+  // Envoie un événement à GoatCounter s'il est chargé (sinon, ne fait rien)
+  function gcEvent(path, title) {
+    if (window.goatcounter && window.goatcounter.count) {
+      window.goatcounter.count({ path: path, title: title, event: true });
+    }
+  }
+
   window.addEventListener('appinstalled', () => {
     gtag('event', 'pwa_installed', { event_category: 'PWA', event_label: 'Installation écran accueil' });
+    gcEvent('pwa_installed', 'Installation PWA');
   });
   document.addEventListener('DOMContentLoaded', () => {
     const gpsbtn = document.getElementById('gps-badge');
     if(gpsbtn) gpsbtn.addEventListener('click', () => {
       gtag('event', 'gps_activated', { event_category: 'Navigation', event_label: 'GPS activé' });
+      gcEvent('gps_activated', 'Activation GPS');
     });
   });
 </script>
@@ -774,6 +792,6 @@ document.addEventListener('keydown', e => {
 });
 </script>
 <div id="crealion"><img src="icons/crealion.png" alt="créalion" onerror="this.style.display='none'"></div>
-<div id="version-badge">v3.7.4</div>
+<div id="version-badge">v3.8.0</div>
 </body>
 </html>
