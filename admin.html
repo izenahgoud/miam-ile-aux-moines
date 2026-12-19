@@ -419,7 +419,8 @@ const LIEUX = [
   { nom: "Port du Lério", lat: "47.5980", lng: "-2.8540" },
   { nom: "La Petite Galerie", lat: "47.6000", lng: "-2.8510" },
   { nom: "Salle du Rinville", lat: "47.5943", lng: "-2.8502" },
-  { nom: "Parc du château du Guerric", lat: "47.6004", lng: "-2.8571" }
+  { nom: "Parc du château du Guerric", lat: "47.6004", lng: "-2.8571" },
+  { nom: "Salle Polyvalente", lat: "47.594589", lng: "-2.842919" }
 ];
 
 // Remplissage du <select id="lieu">
@@ -470,6 +471,33 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* -----------------------------------------------------------
+   COORDONNÉES GPS — virgule → point
+   -----------------------------------------------------------
+   Google Maps (en français) donne des coordonnées avec une
+   virgule décimale : "47,594589". Le site a besoin d'un point.
+   Cette fonction :
+   - accepte aussi la paire collée d'un seul coup dans le champ
+     Latitude ("47,594589, -2,842919") et la répartit dans les
+     deux champs ;
+   - remplace la virgule décimale par un point.
+   ----------------------------------------------------------- */
+
+function normaliserCoordonnees() {
+  const latEl = document.getElementById("lat");
+  const lngEl = document.getElementById("lng");
+
+  // Paire collée dans le champ Latitude (séparateur : ";", ", " ou espace)
+  const paire = latEl.value.trim().match(/^(-?\d+(?:[.,]\d+)?)\s*(?:;|,\s+|\s+)\s*(-?\d+(?:[.,]\d+)?)$/);
+  if (paire && lngEl.value.trim() === "") {
+    latEl.value = paire[1];
+    lngEl.value = paire[2];
+  }
+
+  latEl.value = latEl.value.trim().replace(",", ".");
+  lngEl.value = lngEl.value.trim().replace(",", ".");
+}
+
+/* -----------------------------------------------------------
    VALIDATION VISUELLE — champs obligatoires en rouge
    ----------------------------------------------------------- */
 
@@ -493,6 +521,15 @@ function validerChamps() {
       ok = false;
     } else {
       el.classList.remove("champ-erreur");
+    }
+  });
+
+  // Latitude et longitude doivent être des nombres
+  ["lat", "lng"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el.value.trim() !== "" && isNaN(Number(el.value))) {
+      el.classList.add("champ-erreur");
+      ok = false;
     }
   });
 
@@ -575,8 +612,11 @@ function viderFormulaire() {
    ----------------------------------------------------------- */
 function ajouterEvenement() {
 
+  // Virgule → point dans les coordonnées, avant toute validation
+  normaliserCoordonnees();
+
   if (!validerChamps()) {
-    alert("Veuillez remplir les champs obligatoires.");
+    alert("Veuillez remplir les champs obligatoires (les coordonnées GPS doivent être des nombres).");
     return;
   }
 
@@ -655,12 +695,20 @@ function exporterEvenements() {
   const maintenant = new Date();
   const horodatage = maintenant.toLocaleString("fr-FR");
 
+  // Filet de sécurité : toute virgule décimale restante dans lat/lng
+  // (événements anciens, saisies antérieures) devient un point.
+  const evenementsPropres = EVENEMENTS.map(e => ({
+    ...e,
+    lat: String(e.lat).replace(",", "."),
+    lng: String(e.lng).replace(",", ".")
+  }));
+
   const contenu =
 `// M'IAM — Fichier des événements
 // Généré automatiquement le ${horodatage}
 // Version : ${maintenant.getFullYear()}.${String(maintenant.getMonth()+1).padStart(2,'0')}.${String(maintenant.getDate()).padStart(2,'0')}
 
-const EVENEMENTS = ${JSON.stringify(EVENEMENTS, null, 2)};
+const EVENEMENTS = ${JSON.stringify(evenementsPropres, null, 2)};
 `;
 
   const blob = new Blob([contenu], { type: "application/javascript" });
