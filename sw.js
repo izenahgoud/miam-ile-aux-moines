@@ -1,4 +1,4 @@
-const CACHE = "miam-iam-v3.8.2";
+const CACHE = "miam-iam-v3.8.3";
 
 const ASSETS = [
   "./",
